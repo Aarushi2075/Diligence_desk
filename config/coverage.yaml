@@ -1,0 +1,85 @@
+# Coverage requirements by claim category and generic document-role classification.
+# Keywords are general due-diligence vocabulary, not tied to any particular data room.
+version: "1.0"
+
+# Document roles. A document's role is derived by Python from its inventory title / filename,
+# never by the model. `independent: false` means the document can only assert, not corroborate.
+document_roles:
+  INVENTORY:   {independent: false, keywords: ["index", "inventory", "data room contents", "document list"]}
+  ASSERTION:   {independent: false, keywords: ["claim", "pitch", "deck", "marketing", "teaser", "founder statement", "investor update", "brief", "information memorandum"]}
+  FINANCIAL:   {independent: true,  keywords: ["billing", "mrr", "revenue", "financial", "management accounts", "p&l", "profit", "balance sheet", "bank", "cash", "invoice", "ledger"]}
+  AGREEMENT:   {independent: true,  keywords: ["agreement", "contract", "msa", "loi", "letter of intent", "order form", "safe", "convertible note", "loan note", "promissory note", "term sheet", "license", "licence"]}
+  REGISTER:    {independent: true,  keywords: ["cap table", "capitalisation", "capitalization", "share register", "register of members", "shareholding", "option pool", "esop"]}
+  CORPORATE:   {independent: true,  keywords: ["minutes", "resolution", "constitution", "incorporation", "certificate", "board"]}
+  FUNDRAISING: {independent: true,  keywords: ["offer", "raise", "fundraising", "investment memorandum", "prospectus", "campaign", "subscription agreement", "subscription deed", "eligibility"]}
+  COMPLIANCE:  {independent: true,  keywords: ["kyc", "aml", "pep", "ubo", "beneficial owner", "screening", "sanction", "compliance"]}
+  PEOPLE:      {independent: true,  keywords: ["employment", "contractor", "ip assignment", "intellectual property", "personnel", "team", "consultant"]}
+  PIPELINE:    {independent: false, keywords: ["pipeline", "forecast", "projection", "crm", "opportunit"]}
+  MANAGEMENT_SUMMARY: {independent: false, keywords: ["contract register", "customer register", "contracts summary", "customer summary", "contract schedule", "customer list"]}
+  OTHER:       {independent: false, keywords: []}
+
+# How special documents are found. Title keywords (from the inventory or the document) win;
+# doc_ids are a fallback used only when no title matches.
+special_documents:
+  inventory: {doc_ids: ["00"], title_keywords: ["data room index", "inventory", "index", "data room contents", "document list"]}
+  claims:    {doc_ids: ["02"], title_keywords: ["claims", "claim"]}
+
+# Documents whose title or heading contains one of these words corroborate only with limitations.
+limited_corroboration_keywords: ["draft", "unsigned", "unaudited", "preliminary"]
+# Phrases that mean the same anywhere in a document of the given role, because it says them about itself.
+limited_text_phrases:
+  FINANCIAL:   ["unaudited", "not audited", "not been audited", "not yet audited", "subject to audit"]
+  CORPORATE:   ["not yet approved", "not been approved", "not yet signed", "draft minutes", "draft only", "unsigned"]
+  FUNDRAISING: ["draft only", "draft for discussion", "not yet approved"]
+  AGREEMENT:   ["draft for discussion", "draft only", "for discussion purposes only"]
+
+# Claim categories: keyword hints for classifying a subclaim, and the evidence requirements
+# that must each be met by at least one validated citation from an allowed role.
+claim_categories:
+  revenue:
+    keywords: ["arr", "annual recurring", "recurring revenue", "mrr", "revenue run-rate", "run rate"]
+    requirements:
+      recurring_billing: {roles: [FINANCIAL], keywords: ["billing", "invoice", "subscription", "recurring"]}
+      mrr_history:       {roles: [FINANCIAL], keywords: ["mrr", "monthly recurring"]}
+  growth:
+    keywords: ["growth", "grew", "growing", "month-over-month", "mom", "per month", "increase"]
+    requirements:
+      consecutive_periods: {roles: [FINANCIAL], keywords: ["mrr", "revenue", "month"]}
+  contracts:
+    keywords: ["contract", "customer", "agreement", "signed", "enterprise", "client", "msa", "loi"]
+    requirements:
+      execution_evidence: {roles: [AGREEMENT], keywords: ["signature", "signed", "executed", "by:", "name:", "date:"]}
+      binding_clauses:    {roles: [AGREEMENT], keywords: ["binding", "term", "obligation", "governing law"]}
+  capitalisation:
+    keywords: ["founder", "own", "ownership", "equity", "shares", "cap table", "dilution", "stake"]
+    requirements:
+      holdings:               {roles: [REGISTER], keywords: ["shares", "%", "holder"]}
+      register:               {roles: [REGISTER, CORPORATE], keywords: ["register", "total", "issued"]}
+      outstanding_instruments: {roles: [AGREEMENT, REGISTER, FINANCIAL], keywords: ["safe", "convertible", "note", "option", "warrant"]}
+  fundraising:
+    keywords: ["raise", "raising", "round", "investment", "investors", "funding", "seed", "series"]
+    requirements:
+      terms:       {roles: [FUNDRAISING, AGREEMENT, CORPORATE], keywords: ["target", "raise", "valuation", "terms", "minimum"]}
+      promotion:   {roles: [FUNDRAISING, ASSERTION], keywords: ["campaign", "offer", "public", "advertis", "promot", "website", "social"]}
+      eligibility: {roles: [FUNDRAISING, COMPLIANCE], keywords: ["eligib", "sophisticated", "wholesale", "retail", "accredited"]}
+
+# Generic risk-scanner vocabulary (Python scanners; never sent as instructions to the model).
+risk_scanners:
+  non_binding: ["not legally binding", "non-binding", "non binding", "no binding obligation", "subject to contract"]
+  executed_label: ["executed as an agreement", "executed", "status: signed", "fully executed"]
+  pep: ["politically exposed", "pep: yes", "pep indicator: yes", "pep match"]
+  ubo_unverified: ["pending - not verified", "not verified", "unverified", "ubo pending", "not been identified or verified", "not been verified", "no pep screening", "not been screened"]
+  third_party_payment: ["paid by third party", "third-party payer", "third party payer", "on behalf of"]
+  third_party_payment_terms: ["made by a third party", "paid by a third party", "payment by a third party", "third-party payer", "third party payer", "third-party payment"]
+  public_promotion: ["promoted publicly", "open to all", "member of the public", "members of the public", "promoted broadly", "public promotion", "social media", "advertis", "retail investors"]
+  eligibility_missing: ["eligibility checks: not yet performed", "not yet performed", "no eligibility", "eligibility not verified", "investor has yet been verified", "investors have not been verified"]
+  ip_not_assigned: ["not signed", "unsigned", "no", "pending", "missing", "not assigned"]
+  investor_restriction: ["sophisticated", "wholesale", "accredited", "professional investor", "institutional investor"]
+  contributor_roles: ["developer", "engineer", "designer", "scientist", "researcher", "programmer", "architect", "founder", "cto"]
+  ip_material_roles: ["lead", "founder", "cto", "chief", "principal", "architect", "core", "senior"]
+  prior_employer: ["prior employer", "previous employer", "former employer", "tenure at", "residual claim"]
+  founder_role: ["founder", "co-founder", "cofounder"]
+  # Matching a listed title to a company name. Generic words never decide a match; agreement words are not a name.
+  generic_organisation_words: [pty, ltd, limited, inc, incorporated, llc, llp, plc, gmbh, co, company, corp, corporation, the, and, of, for, group, holding, holdings, service, services, solutions, international, global, national, enterprise, enterprises, partners, trust, trustee, australia, australian, australasia, new, zealand, nz, united, kingdom, uk, states, usa, us, america, american, north, south, asia, pacific, apac, europe, european, emea, canada, india, singapore, hong, kong, ireland, germany, france, japan, china]
+  agreement_words: [agreement, contract, deed, master, msa, sow, statement, work, order, form, purchase, letter, intent, loi, heads, memorandum, understanding, mou, term, terms, sheet, conditions, with, to, by, between, from, in, customer, client, supplier, vendor, partner, reseller, supply, sales, distribution, licence, license, subscription, software, saas, platform, hosting, support, maintenance, consulting, consultancy, professional, managed, implementation, development, pilot, trial, lease, office, property, loan, facility, data, processing, privacy, confidentiality, nda, non, disclosure, marketing, referral, commercial, framework, renewal, amendment, amended, variation, addendum, schedule, annexure, appendix, signed, unsigned, executed, draft, final, copy, version, pdf]
+  outstanding_instrument: ["safe", "convertible", "loan note", "promissory note", "note purchase", "note subscription", "option", "warrant"]

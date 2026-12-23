@@ -1,0 +1,46 @@
+# Decision policy. Python (backend/diligence/gate.py) is the only component that reads this.
+# These are adjustable demo assumptions. Changing a threshold must change the gate
+# without editing Python. The policy hash is recorded on every run.
+version: "1.1"
+arr_gap_pct_of_claim: 20                      # inclusive: |claimed - observed| / claimed * 100 >= this => material
+cap_total_tolerance_percentage_points: 0.1    # ownership total must be within 100 ± this
+runway_review_months: 6                       # runway strictly below this => review
+blocking:
+  - MATERIAL_ARR_GAP
+  - INVALID_CAP_TOTAL
+  - MATERIAL_IP_ASSIGNMENT_GAP
+  - CONTRADICTED_EXECUTION_COUNT
+
+# Rule catalogue: priority and human-readable description. Rules not listed under `blocking`
+# can only FLAG. Priorities: P1 (highest) .. P3.
+rules:
+  MATERIAL_ARR_GAP:            {priority: P1, description: "Claimed ARR differs from comparable observed annualised recurring revenue by at least the threshold."}
+  INVALID_CAP_TOTAL:           {priority: P1, description: "Ownership percentages do not total 100% within tolerance."}
+  MATERIAL_IP_ASSIGNMENT_GAP:  {priority: P1, description: "A material contributor lacks an evidenced IP assignment (documentation risk, not a legal ruling)."}
+  CONTRADICTED_EXECUTION_COUNT: {priority: P1, description: "Claimed number of executed agreements exceeds agreements with verified execution."}
+  MISSING_REQUIRED_DOCUMENT:   {priority: P1, description: "A document listed in the inventory was not supplied."}
+  INCOMPLETE_DOCUMENT:         {priority: P2, description: "A supplied document has fewer pages than the inventory lists."}
+  ARR_BASIS_INCOMPATIBLE:      {priority: P2, description: "Claimed and observed figures are not comparable (currency, period or metric basis)."}
+  SHARE_COUNT_MISMATCH:        {priority: P2, description: "Listed share count differs from the declared total."}
+  OUTSTANDING_INSTRUMENT:      {priority: P2, description: "Convertible or other outstanding instruments affect ownership."}
+  RUNWAY_BELOW_THRESHOLD:      {priority: P2, description: "Computed runway is below the review threshold."}
+  UNSIGNED_EXECUTION_BLOCK:    {priority: P1, description: "An agreement described as signed has a blank or missing execution block."}
+  NON_BINDING_AGREEMENT:       {priority: P2, description: "An agreement is expressly non-binding."}
+  SAME_COUNTERPARTY:           {priority: P2, description: "Multiple agreements are with the same counterparty."}
+  GROWTH_CLAIM_UNSUPPORTED:    {priority: P2, description: "Observed period-over-period growth does not reach the claimed rate."}
+  FUNDRAISING_REVIEW:          {priority: P2, description: "Fundraising promotion or investor eligibility evidence warrants counsel review."}
+  PERIOD_BEFORE_INCORPORATION: {priority: P2, description: "Reported financial period predates incorporation."}
+  PEP_OR_UBO_INDICATOR:        {priority: P2, description: "Politically exposed person or beneficial ownership indicator requires screening (not proof of wrongdoing)."}
+  THIRD_PARTY_PAYMENT:         {priority: P2, description: "Payments routed through third parties require review."}
+  NEGATIVE_NET_ASSETS:         {priority: P2, description: "Balance sheet shows negative net assets."}
+  INVALID_CITATION:            {priority: P2, description: "A proposed citation failed validation."}
+  INCOMPLETE_COVERAGE:         {priority: P2, description: "Required evidence category for a claim was not covered."}
+  UNVERIFIED_CLAIM:            {priority: P2, description: "A claim could not be verified from validated evidence."}
+  STAGE_FAILED:                {priority: P1, description: "An analysis stage failed or was interrupted."}
+  BUDGET_EXHAUSTED:            {priority: P1, description: "The run stopped because a budget ceiling was reached."}
+  EMPTY_CLAIM_SET:             {priority: P1, description: "No claims were extracted."}
+  UNREADABLE_PAGE:             {priority: P2, description: "An empty or scanned page could not be read and needs human review."}
+  UNCERTAIN_REDACTION:         {priority: P2, description: "A span could not be confidently masked and was withheld from the model."}
+  PRIOR_EMPLOYER_RIGHTS:       {priority: P2, description: "A contributor's prior employer may claim rights to pre-existing work."}
+  CONFLICTING_EVIDENCE:        {priority: P2, description: "Independent sources disagree on the same fact."}
+  INVALID_CLAIM_EXTRACTION:    {priority: P2, description: "A proposed claim failed validation against the claims document."}

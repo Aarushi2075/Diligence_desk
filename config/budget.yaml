@@ -1,0 +1,36 @@
+per_run:   # ceilings; every retry counts towards them
+  max_model_calls: 16
+  max_tool_calls: 32
+  max_input_tokens: 80000
+  max_output_tokens: 10000
+paid_runs_per_utc_day:   # anyone can create an account, so the total is what bounds the cost
+  per_person: 10
+  everyone: 50
+time:
+  worker_soft_stop_seconds: 660   # stop new work, persist partial results, mark INCOMPLETE
+  lease_seconds: 900              # an expired lease shows the run as interrupted
+concurrency:
+  max_concurrent_runs: 2
+# The Sydney Nova Lite quota is 10 requests per minute (checked 2026-12-26). All concurrent runs share this allowance
+#; keep it just below the quota.
+model_pacing:
+  requests_per_minute: 9
+  max_attempts: 3                 # per call, including the first
+  throttle_backoff_seconds: 20    # doubles per retry, so the per-minute quota can refill
+  error_backoff_seconds: 2        # other retryable errors; doubles per retry
+limits:
+  max_files_per_case: 20
+  max_file_bytes: 10485760        # 10 MB
+  max_case_bytes: 52428800        # 50 MB
+  max_pages_per_case: 100
+  presign_upload_seconds: 300
+  presign_read_seconds: 60
+# On-demand rates in USD before tax from the AWS Price List for ap-southeast-2. A model without an entry shows
+# "cost unavailable". Update rate_date with the rates.
+pricing:
+  region: ap-southeast-2
+  models:
+    "amazon.nova-lite-v1:0":
+      input_usd_per_million: "0.063"
+      output_usd_per_million: "0.252"
+      rate_date: "2026-12-11"

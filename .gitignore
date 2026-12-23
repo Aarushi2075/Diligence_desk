@@ -1,0 +1,82 @@
+# ---- Private or working files that stay on this computer (never commit) ----
+/Diligence-Desk-PRD.md
+# Working notes: plans, decision log, runbook, setup guides, diagram sources. Only the README's images are published.
+/docs/*
+!/docs/images/
+CLAUDE.md
+.claude/
+/Diligence Desk redesign*.html
+# Owner-only tools: the paid live evaluation and the data deletion script.
+/scripts/live_eval.py
+/scripts/delete_all_data.py
+/tests/unit/test_delete_all_data.py
+# Real data room files, real reports, identity mappings, evaluation keys.
+/private/
+/data-room/
+/reports/
+*.private.*
+tests/evaluation/keys/private*
+# Local runtime data (SQLite, uploaded files, parse cache).
+/.localdata/
+*.sqlite
+*.sqlite3
+*.db
+
+# ---- Secrets and credentials ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials
+.aws/
+
+# ---- Terraform ----
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfplan.json
+tfplan*
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+backend.hcl
+!backend.hcl.example
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.egg-info/
+/build/
+/dist/
+
+# ---- Node / frontend ----
+node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
+tests/e2e/test-results/
+tests/e2e/playwright-report/
+
+# ---- OS / editor ----
+.DS_Store
+.idea/
+*.swp

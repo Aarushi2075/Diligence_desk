@@ -1,0 +1,53 @@
+# Manual: remove a stale Terraform state lock left behind by an interrupted or cancelled deploy.
+# Main only. Uses the deploy role, which may read and delete only app/terraform.tfstate.tflock in the state bucket.
+# The lock is removed only if its ID equals the one you pass in (copy it from the failed deploy log).
+name: unlock-state
+on:
+  workflow_dispatch:
+    inputs:
+      lock_id:
+        description: Lock ID from the failed deploy log ("Lock Info -> ID")
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: deploy-demo # same queue as deploy: never runs while a deploy holds the lock
+  cancel-in-progress: false
+
+jobs:
+  unlock:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ap-southeast-2
+    steps:
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-southeast-2
+          allowed-account-ids: ${{ vars.AWS_ACCOUNT_ID }}
+          role-duration-seconds: 900
+          role-session-name: gh-unlock-${{ github.run_id }}
+      - name: Check the lock ID, remove the lock, confirm it is gone
+        env:
+          LOCK_ID: ${{ inputs.lock_id }}
+          BUCKET: ${{ vars.TF_STATE_BUCKET }}
+        run: |
+          set -euo pipefail
+          [[ "$LOCK_ID" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]] || { echo "lock_id must be a UUID"; exit 1; }
+          key=app/terraform.tfstate.tflock
+          if ! aws s3 cp "s3://${BUCKET}/${key}" lock.json --only-show-errors 2>err.txt; then
+            if grep -qE '404|Not Found|NoSuchKey' err.txt; then echo "No lock present: nothing to do."; exit 0; fi
+            cat err.txt; exit 1
+          fi
+          current=$(python3 -c 'import json; print(json.load(open("lock.json"))["ID"])')
+          echo "Lock found: $(python3 -c 'import json; d=json.load(open("lock.json")); print(d["ID"], d["Operation"], d["Who"], d["Created"])')"
+          [ "$current" = "$LOCK_ID" ] || { echo "Lock ID is ${current}, not ${LOCK_ID}: refusing to remove it."; exit 1; }
+          aws s3 rm "s3://${BUCKET}/${key}"
+          if aws s3api head-object --bucket "$BUCKET" --key "$key" >/dev/null 2>&1; then echo "Lock is still present"; exit 1; fi
+          echo "LOCK REMOVED: s3://${BUCKET}/${key} no longer exists. Deploy can run again."
+          rm -f lock.json err.txt

@@ -1,0 +1,78 @@
+# Pull requests: read-only, no OIDC, no AWS, no secrets. Pushes to main run these same checks through deploy.yml. A push
+# trigger here as well would share the concurrency group below, and the two runs would cancel each other.
+name: ci
+on:
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  TF_VERSION: 1.15.8
+  NODE_VERSION: "22"
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { enable-cache: false }
+      - run: uv sync --frozen
+      - run: ./scripts/scan_secrets.sh
+      - run: make test-backend
+      - run: make evaluate
+
+  bundle:
+    # The Lambda ZIP holds aarch64 wheels, so its import check needs a Linux arm64 runner.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { enable-cache: false }
+      - run: make build-lambda
+      - run: ./scripts/check_bundle.sh
+
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "${{ env.NODE_VERSION }}" }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { enable-cache: false }
+      - run: uv sync --frozen
+      - run: cd frontend && npm ci
+      - run: make check-api-types
+      - run: make test-web
+      - run: cd frontend && npx playwright install --with-deps chromium
+      - run: make test-e2e
+
+  infra:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - name: Terraform fmt, validate and offline tests (mock providers)
+        run: |
+          terraform fmt -check -recursive infra
+          for root in infra/bootstrap infra/app; do
+            (cd "$root" && terraform init -backend=false -input=false -lockfile=readonly && terraform validate && terraform test)
+          done
+      - name: actionlint
+        run: |
+          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
+          ./actionlint -color

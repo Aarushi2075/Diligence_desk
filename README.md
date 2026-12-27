@@ -9,7 +9,7 @@ In every diagram, **orange** marks where the AI model decides, a **solid** box i
   <img alt="How it works: upload, read and mask, find the claims, find the proof, check and decide, a person decides" src="docs/images/overview.png">
 </picture>
 
-**Contents:** [Scope](#scope) · [Demo](#demo-in-five-minutes) · [Architecture](#architecture) · [How a check runs](#how-a-check-runs) · [The agents' tools](#the-agents-tools) · [How a claim is proved](#how-a-claim-is-proved) · [Sign-in](#sign-in-and-private-data) · [Key decisions](#key-decisions) · [Run it locally](#run-it-locally) · [Deployment](#deployment) · [Project structure](#project-structure) · [Cost per check](#cost-per-check)
+**Contents:** [Scope](#scope) · [Demo](#demo-in-five-minutes) · [Architecture](#architecture) · [How a check runs](#how-a-check-runs) · [The agents' tools](#the-agents-tools) · [How a claim is proved](#how-a-claim-is-proved) · [Sign-in](#sign-in-and-private-data) · [Key decisions](#key-decisions) · [Run it locally](#run-it-locally) · [Deployment](#deployment) · [Project structure](#project-structure) · [Cost per check](#cost-per-check) · [Governance and security](#governance-and-security) · [Next steps](#next-steps-to-enhance-the-agent)
 
 ## Scope
 
@@ -156,6 +156,7 @@ config/                Policy, limits and evidence rules, in plain YAML
 infra/                 Terraform: bootstrap (once) and app (every deploy)
 tests/                 Tests and the generator of invented companies
 scripts/               Build, test and deploy helpers
+docs/                  Governance and security note, and the images above
 ```
 
 ## Cost per check
@@ -167,3 +168,27 @@ scripts/               Build, test and deploy helpers
 | Most in one day, at the limit of 50 checks | about $0.38 |
 
 The typical figure is the average of seven live checks on invented companies. The other two follow from the token limits in [`config/budget.yaml`](config/budget.yaml). All use the Nova Lite prices for Sydney, before tax, and leave out the small AWS charges for hosting and storage.
+
+## Governance and security
+
+A two-page note covers the Australian privacy, financial services and AI rules that may apply, how the design addresses each one, and the gaps that remain.
+
+- [Read it on GitHub](docs/governance-and-security.md)
+- [Open the PDF](docs/governance-and-security.pdf), the same text for printing or sharing
+
+The controls it describes are built in: everything runs in Sydney, personal details are masked before the AI sees them, stored data is encrypted, each part has only the access it needs, and every AI result and human decision is recorded.
+
+## Next steps to enhance the agent
+
+This is a working demo. These steps would make it ready for real use:
+
+1. **Finish the privacy work.** Complete a privacy impact assessment, a privacy policy that explains the automated part, and a plan for data breaches.
+2. **Tighten sign-in.** Make accounts invite-only, require a second sign-in step, support company sign-on, and add teams with roles.
+3. **Make the history tamper-proof.** Copy each AI result and human decision to write-once storage, keep it as long as the law requires, and ask for a reason with every decision.
+4. **Measure accuracy on real cases.** Have experts label past data rooms, then track missed problems and false alarms after every change.
+5. **Strengthen masking.** Add a trained name detector beside the current rules, and measure how much gets through.
+6. **Read scanned documents.** Add text recognition, so that scanned pages no longer need a person to read them.
+7. **Try stronger AI models.** Compare them on the same cases for accuracy, speed and cost, and raise the AI request limit so that more checks can run at once.
+8. **Add a follow-up round.** After the maths, let the agent look again for evidence on claims that are still open.
+9. **Separate testing from live.** Add a test environment, require approval before each release, and make rollback a single step.
+10. **Watch it and test its defences.** Add alerts for failures, cost and falling accuracy, use encryption keys the firm controls, and commission an independent security test.

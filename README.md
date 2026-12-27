@@ -9,7 +9,7 @@ In every diagram, **orange** marks where the AI model decides, a **solid** box i
   <img alt="How it works: upload, read and mask, find the claims, find the proof, check and decide, a person decides" src="docs/images/overview.png">
 </picture>
 
-**Contents:** [Scope](#scope) · [Demo](#demo-in-five-minutes) · [Architecture](#architecture) · [How a check runs](#how-a-check-runs) · [The agents' tools](#the-agents-tools) · [How a claim is proved](#how-a-claim-is-proved) · [Sign-in](#sign-in-and-private-data) · [Key decisions](#key-decisions) · [Run it locally](#run-it-locally) · [Deployment](#deployment) · [Project structure](#project-structure)
+**Contents:** [Scope](#scope) · [Demo](#demo-in-five-minutes) · [Architecture](#architecture) · [How a check runs](#how-a-check-runs) · [The agents' tools](#the-agents-tools) · [How a claim is proved](#how-a-claim-is-proved) · [Sign-in](#sign-in-and-private-data) · [Key decisions](#key-decisions) · [Run it locally](#run-it-locally) · [Deployment](#deployment) · [Project structure](#project-structure) · [Cost per check](#cost-per-check)
 
 ## Scope
 
@@ -157,3 +157,13 @@ infra/                 Terraform: bootstrap (once) and app (every deploy)
 tests/                 Tests and the generator of invented companies
 scripts/               Build, test and deploy helpers
 ```
+
+## Cost per check
+
+| | AI cost (US$) |
+|---|---|
+| Typical check | about $0.001 |
+| Most one check can cost | about $0.008 |
+| Most in one day, at the limit of 50 checks | about $0.38 |
+
+The typical figure is the average of seven live checks on invented companies. The other two follow from the token limits in [`config/budget.yaml`](config/budget.yaml). All use the Nova Lite prices for Sydney, before tax, and leave out the small AWS charges for hosting and storage.

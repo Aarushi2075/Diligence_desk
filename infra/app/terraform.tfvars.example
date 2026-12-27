@@ -1,0 +1,5 @@
+# Copy the bootstrap output `app_tfvars` into demo.auto.tfvars (gitignored). No secrets belong here.
+aws_account_id  = "123456789012"
+api_role_arn    = "arn:aws:iam::123456789012:role/diligence-desk-demo-api-role"
+worker_role_arn = "arn:aws:iam::123456789012:role/diligence-desk-demo-worker-role"
+# worker_enabled = false   # kill switch: keep false until live use is authorised

@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars (gitignored). No secrets belong here.
+aws_account_id       = "123456789012"
+github_owner         = "your-github-user-or-org"
+github_repo          = "diligence-desk"
+state_bucket_name    = "diligence-desk-tfstate-123456789012"
+create_oidc_provider = true
+# github_subject     = ""   # only for immutable subject IDs; never a wildcard

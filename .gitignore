@@ -1,9 +1,8 @@
 # ---- Private or working files that stay on this computer (never commit) ----
 /Diligence-Desk-PRD.md
-# Working notes: plans, decision log, runbook, setup guides, diagram sources. Only the README's images and the governance note are published.
+# Working notes: plans, decision log, runbook, setup guides, diagram sources. Only the README's images are published.
 /docs/*
 !/docs/images/
-!/docs/governance-and-security.*
 CLAUDE.md
 .claude/
 /Diligence Desk redesign*.html

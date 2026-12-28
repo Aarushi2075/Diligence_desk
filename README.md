@@ -156,7 +156,8 @@ config/                Policy, limits and evidence rules, in plain YAML
 infra/                 Terraform: bootstrap (once) and app (every deploy)
 tests/                 Tests and the generator of invented companies
 scripts/               Build, test and deploy helpers
-docs/                  Governance and security note, and the images above
+docs/images/           The images above
+governance-and-security.pdf
 ```
 
 ## Cost per check
@@ -171,10 +172,7 @@ The typical figure is the average of seven live checks on invented companies. Th
 
 ## Governance and security
 
-A two-page note covers the Australian privacy, financial services and AI rules that may apply, how the design addresses each one, and the gaps that remain.
-
-- [Read it on GitHub](docs/governance-and-security.md)
-- [Open the PDF](docs/governance-and-security.pdf), the same text for printing or sharing
+A [three-page note (PDF)](governance-and-security.pdf) covers the Australian privacy, financial services and AI rules that may apply, how the design addresses each one, and the gaps that remain.
 
 The controls it describes are built in: everything runs in Sydney, personal details are masked before the AI sees them, stored data is encrypted, each part has only the access it needs, and every AI result and human decision is recorded.
 
